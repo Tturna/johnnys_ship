@@ -245,8 +245,51 @@ public class Game1 : Game
         LineUtility.DrawLine(_spriteBatch, avgTotalCenter + new Vector2(-markerSize), avgTotalCenter + new Vector2(markerSize), Color.Orange, 2);
         LineUtility.DrawLine(_spriteBatch, avgTotalCenter + new Vector2(-markerSize, markerSize), avgTotalCenter + new Vector2(markerSize, -markerSize), Color.Orange, 2);
 
+        // Dot32's solution
+        Vector2 point = avgTotalCenter;
+        for (int i = 0; i < 96; i++)
+        {
+            double value = FunctionAtPoint(point);
+            double valuePlusX = FunctionAtPoint(new Vector2(point.X + 1.0f, point.Y));
+            double valuePlusY = FunctionAtPoint(new Vector2(point.X, point.Y + 1.0f));
+            float xDiff = (float)(value - valuePlusX);
+            float yDiff = (float)(value - valuePlusY);
+            float movement = 10;
+            if (i > 16) {
+                movement = 5;
+            } else if (i > 32) {
+                movement = 3;
+            } else if (i > 50) {
+                movement = 1;
+            }
+            point += new Vector2(xDiff * movement, yDiff * movement);
+
+            // Debug intermediate steps
+            if (i % 8 == 0) {
+                LineUtility.DrawLine(_spriteBatch, point + new Vector2(0, -markerSize), point + new Vector2(0, markerSize), Color.Green, 2);
+                LineUtility.DrawLine(_spriteBatch, point + new Vector2(-markerSize, 0), point + new Vector2(markerSize, 0), Color.Green, 2);
+            }
+        }
+
+        LineUtility.DrawLine(_spriteBatch, point + new Vector2(-markerSize), point + new Vector2(markerSize), Color.White, 2);
+        LineUtility.DrawLine(_spriteBatch, point + new Vector2(-markerSize, markerSize), point + new Vector2(markerSize, -markerSize), Color.White, 2);
+
         _spriteBatch.End();
 
         base.Draw(gameTime);
+    }
+
+    private double FunctionAtPoint(Vector2 p) {
+        double distance = 0;
+        foreach (var circle in circles) 
+        {
+            double current = SdCircle(- circle.Center + p, circle.Radius);
+            distance = Math.Max(distance, current);
+        }
+        return distance;
+    }
+
+    private double SdCircle(Vector2 p, double r) {
+        return p.Length() - r;
     }
 }
